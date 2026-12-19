@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Lịch Vạn Niên Việt • Lễ Hội & Bói Theo Tuổi</title>
+  <title>Lịch Việt • Âm Dương & Lịch Cá Nhân</title>
   <style>
     :root {
       --red: #a31f24;
@@ -201,6 +201,25 @@
 
     .note-box { margin: 0 16px 16px; padding: 12px 14px; border-radius: 12px; background: var(--neutral-bg); color: var(--neutral); font-size: 13px; }
     .footer-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 18px; }
+    .utilities-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+    .utility-body { padding: 16px; }
+    .utility-body .field { margin-bottom: 12px; }
+    .utility-body input, .utility-body textarea, .utility-body select {
+      width: 100%; padding: 9px 11px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: #fffdf8; color: var(--ink); font: inherit;
+    }
+    .utility-body textarea { min-height: 84px; resize: vertical; }
+    .utility-row { display: flex; gap: 8px; align-items: end; }
+    .utility-row > .field { flex: 1; min-width: 0; }
+    .utility-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .event-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .event-item { display: flex; justify-content: space-between; gap: 10px; align-items: center; background: #fdf6e7; border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; }
+    .event-item small { display: block; color: var(--muted); }
+    .event-item button { border: 0; background: transparent; color: var(--red); cursor: pointer; font-weight: 700; }
+    .utility-message { min-height: 20px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .info-strip { color: var(--muted); font-size: 12px; margin-top: 10px; }
+    .astronomy-line { color: var(--muted); font-size: 12.5px; margin-top: -5px; margin-bottom: 12px; }
+    @media (max-width: 680px) { .utilities-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -209,10 +228,11 @@
       <div class="brand">
         <div class="brand-icon">V</div>
         <div>
-          <h1>Lịch Vạn Niên Việt</h1>
-          <p>Âm – Dương • Lễ Hội & Giáng Sinh • Tra Tuổi & Luận Giải</p>
+          <h1>Lịch Việt</h1>
+          <p>Âm – Dương • Tiết Khí • Lịch Cá Nhân</p>
         </div>
       </div>
+      <div class="astronomy-line" id="astronomyLine"></div>
       <div class="top-actions">
         <div class="countdown-pill" id="countdownPill">Đang tính sự kiện...</div>
         <button class="btn-gold" id="btnToday">Hôm nay</button>
@@ -242,6 +262,9 @@
             <div class="solar-day" id="solarDayNum">20</div>
             <div class="holiday-banner" id="holidayBanner" style="display:none;"></div>
             <div class="badge good" id="dayRatingBadge">Ngày Hoàng Đạo</div>
+            <p class="info-strip" style="text-align:center;margin-top:-8px;margin-bottom:12px;">
+              Hoàng/Hắc đạo theo bảng Chi ngày và tháng âm đang dùng; trường phái khác có thể luận khác. Chỉ tham khảo.
+            </p>
 
             <div class="lunar-box">
               <div class="lunar-main">
@@ -292,6 +315,62 @@
             </div>
           </div>
         </div>
+      </div>
+      <div class="utilities-grid">
+        <section class="card">
+          <div class="cal-header"><h2>Tìm ngày & chuyển đổi âm dương</h2></div>
+          <div class="utility-body">
+            <form id="dateSearchForm" class="utility-row">
+              <div class="field"><label for="dateSearch">Tìm ngày dương lịch</label><input id="dateSearch" type="date" required /></div>
+              <button class="btn-primary" type="submit">Đi tới ngày</button>
+            </form>
+            <form id="conversionForm">
+              <div class="field">
+                <label for="conversionMode">Chuyển đổi</label>
+                <select id="conversionMode">
+                  <option value="solar">Dương lịch → Âm lịch</option>
+                  <option value="lunar">Âm lịch → Dương lịch</option>
+                </select>
+              </div>
+              <div id="solarConversionFields" class="field">
+                <label for="conversionSolar">Ngày dương lịch</label><input id="conversionSolar" type="date" required />
+              </div>
+              <div id="lunarConversionFields" class="utility-row" hidden>
+                <div class="field"><label for="conversionLunarDay">Ngày âm</label><input id="conversionLunarDay" type="number" min="1" max="30" value="1" /></div>
+                <div class="field"><label for="conversionLunarMonth">Tháng âm</label><input id="conversionLunarMonth" type="number" min="1" max="12" value="1" /></div>
+                <div class="field"><label for="conversionLunarYear">Năm âm</label><input id="conversionLunarYear" type="number" min="1800" max="2199" /></div>
+              </div>
+              <label id="leapMonthLabel" class="field" hidden><input id="conversionLeap" type="checkbox" style="width:auto" /> Tháng nhuận</label>
+              <button class="btn-primary" type="submit">Chuyển đổi</button>
+              <div class="utility-message" id="conversionResult" aria-live="polite"></div>
+            </form>
+            <p class="info-strip">Quy đổi theo thuật toán âm lịch Việt Nam, múi giờ UTC+7. Tháng nhuận cần chọn rõ khi nhập ngày âm.</p>
+          </div>
+        </section>
+        <section class="card">
+          <div class="cal-header"><h2>Lịch cá nhân</h2><span id="personalDateLabel"></span></div>
+          <div class="utility-body">
+            <form id="eventForm">
+              <div class="field"><label for="eventTitle">Tên việc / lời nhắc</label><input id="eventTitle" maxlength="120" required placeholder="Ví dụ: Sinh nhật mẹ" /></div>
+              <div class="field"><label for="eventDetails">Ghi chú</label><textarea id="eventDetails" maxlength="1000" placeholder="Nội dung cần nhớ (không bắt buộc)"></textarea></div>
+              <div class="field">
+                <label><input id="repeatLunar" type="checkbox" style="width:auto" /> Lặp hằng năm theo ngày âm</label>
+                <small class="info-strip" id="repeatLunarDate"></small>
+              </div>
+              <div class="field" id="oneTimeReminderFields"><label for="eventReminder">Nhắc một lần lúc</label><input id="eventReminder" type="datetime-local" /></div>
+              <div class="field" id="repeatReminderFields" hidden><label for="eventReminderTime">Giờ nhắc hằng năm</label><input id="eventReminderTime" type="time" /></div>
+              <button type="submit" class="btn-primary">Thêm vào ngày đang chọn</button>
+            </form>
+            <div class="event-list" id="eventList"></div>
+            <div class="utility-actions">
+              <button type="button" class="cal-nav-btn" id="exportBackup">Tải bản sao lưu</button>
+              <button type="button" class="cal-nav-btn" id="importBackupButton">Khôi phục bản sao lưu</button>
+              <input id="importBackupFile" type="file" accept="application/json,.json" hidden />
+            </div>
+            <div class="utility-message" id="eventMessage" aria-live="polite"></div>
+            <p class="info-strip">Lịch cá nhân được lưu trên thiết bị này. Ngày âm lặp hằng năm sẽ bỏ qua tháng nhuận. Thông báo chỉ hoạt động khi trang đang mở; hãy xuất bản sao lưu để chuyển dữ liệu.</p>
+          </div>
+        </section>
       </div>
     </section>
 
@@ -452,6 +531,79 @@
       return { day: lunarDay, month: lunarMonth, year: lunarYear, leap: lunarLeap, jdn: dayNumber };
     }
 
+    function jdToDate(jd) {
+      let a, b, c;
+      if (jd > 2299160) {
+        a = jd + 32044;
+        b = INT((4 * a + 3) / 146097);
+        c = a - INT(b * 146097 / 4);
+      } else {
+        b = 0;
+        c = jd + 32082;
+      }
+      const d = INT((4 * c + 3) / 1461);
+      const e = c - INT(1461 * d / 4);
+      const m = INT((5 * e + 2) / 153);
+      return {
+        day: e - INT((153 * m + 2) / 5) + 1,
+        month: m + 3 - 12 * INT(m / 10),
+        year: b * 100 + d - 4800 + INT(m / 10)
+      };
+    }
+
+    function convertLunar2Solar(day, month, year, leap = 0, timeZone = TZ) {
+      const a11 = month < 11 ? getLunarMonth11(year - 1, timeZone) : getLunarMonth11(year, timeZone);
+      const b11 = month < 11 ? getLunarMonth11(year, timeZone) : getLunarMonth11(year + 1, timeZone);
+      let offset = month - 11;
+      if (offset < 0) offset += 12;
+      const k = INT(0.5 + (a11 - 2415021.076998695) / 29.530588853);
+
+      if (b11 - a11 > 365) {
+        const leapOffset = getLeapMonthOffset(a11, timeZone);
+        let leapMonth = leapOffset - 2;
+        if (leapMonth < 0) leapMonth += 12;
+        if (leap && month !== leapMonth) return null;
+        if (leap || offset >= leapOffset) offset += 1;
+      } else if (leap) {
+        return null;
+      }
+
+      const solar = jdToDate(getNewMoonDay(k + offset, timeZone) + day - 1);
+      const check = convertSolar2Lunar(solar.day, solar.month, solar.year, timeZone);
+      if (check.day !== day || check.month !== month || check.year !== year || check.leap !== leap) return null;
+      return solar;
+    }
+
+    function getSunLongitude24(jdn, timeZone = TZ) {
+      const T = (jdn - 2451545.5 - timeZone / 24) / 36525, T2 = T * T, dr = PI / 180;
+      const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+      const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+      let DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+      DL += (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+      let L = (L0 + DL) * dr;
+      L -= PI * 2 * INT(L / (PI * 2));
+      return INT(L / PI * 12);
+    }
+
+    const SOLAR_TERMS = [
+      "Xuân Phân", "Thanh Minh", "Cốc Vũ", "Lập Hạ", "Tiểu Mãn", "Mang Chủng",
+      "Hạ Chí", "Tiểu Thử", "Đại Thử", "Lập Thu", "Xử Thử", "Bạch Lộ",
+      "Thu Phân", "Hàn Lộ", "Sương Giáng", "Lập Đông", "Tiểu Tuyết", "Đại Tuyết",
+      "Đông Chí", "Tiểu Hàn", "Đại Hàn", "Lập Xuân", "Vũ Thủy", "Kinh Trập"
+    ];
+
+    function getMoonPhase(jdn) {
+      const age = ((jdn - 2451550.1) / 29.530588853 % 1 + 1) % 1;
+      if (age < 0.0625 || age >= 0.9375) return "🌑 Trăng non";
+      if (age < 0.1875) return "🌒 Trăng lưỡi liềm đầu tháng";
+      if (age < 0.3125) return "🌓 Trăng bán nguyệt đầu tháng";
+      if (age < 0.4375) return "🌔 Trăng khuyết đầu tháng";
+      if (age < 0.5625) return "🌕 Trăng tròn";
+      if (age < 0.6875) return "🌖 Trăng khuyết cuối tháng";
+      if (age < 0.8125) return "🌗 Trăng bán nguyệt cuối tháng";
+      return "🌘 Trăng lưỡi liềm cuối tháng";
+    }
+
     const CAN = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
     const CHI = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
     const WEEKDAYS = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
@@ -550,9 +702,11 @@
       const trucName = TRUC[trucIdx];
       const isGood = (GOOD_DAY_BY_MONTH[lunar.month] || []).includes(dayChiIdx);
       const holidays = getHolidaysForDate(date, lunar);
+      const solarTerm = SOLAR_TERMS[getSunLongitude24(jdFromDate(dd, mm, yy), TZ)];
       return {
         solar: { dd, mm, yy, weekday: WEEKDAYS[date.getDay()] },
-        lunar, yearChiIdx, dayChiIdx, dayCanIdx, truc: trucName, isGood, holidays,
+        lunar, yearChiIdx, dayChiIdx, dayCanIdx, truc: trucName, isGood, holidays, solarTerm,
+        moonPhase: getMoonPhase(jdFromDate(dd, mm, yy)),
         canChiYear: `${CAN[yearCanIdx]} ${CHI[yearChiIdx]}`,
         canChiMonth: `${CAN[monthCanIdx]} ${CHI[monthChiIdx]}`,
         canChiDay: `${CAN[dayCanIdx]} ${CHI[dayChiIdx]}`,
@@ -569,13 +723,150 @@
       return { type: "neutral", label: "Bình hòa", note: "Làm việc bình thường, chú ý giờ Hoàng Đạo." };
     }
 
-    const today = new Date(); today.setHours(0,0,0,0);
+    function getVietnamToday() {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(new Date());
+      const part = type => Number(parts.find(item => item.type === type).value);
+      return new Date(part("year"), part("month") - 1, part("day"));
+    }
+
+    const today = getVietnamToday();
     let selectedDate = new Date(today);
     let viewYear = today.getFullYear(), viewMonth = today.getMonth();
 
     function isSameDay(a, b) {
       return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
     }
+
+    function dateKey(date) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    }
+
+    function isValidClockTime(value) {
+      if (value === undefined || value === null) return true;
+      const match = /^(\d{2}):(\d{2})$/.exec(value);
+      return Boolean(match) && Number(match[1]) < 24 && Number(match[2]) < 60;
+    }
+
+    function isValidEvent(event) {
+      return event && typeof event.id === "string" && typeof event.date === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(event.date) && typeof event.title === "string" &&
+        event.title.length > 0 && event.title.length <= 120 &&
+        (event.description === undefined || (typeof event.description === "string" && event.description.length <= 1000)) &&
+        (event.remindAt === undefined || event.remindAt === null || typeof event.remindAt === "string") &&
+        (event.notifiedAt === undefined || event.notifiedAt === null || typeof event.notifiedAt === "string") &&
+        (event.repeatLunar === undefined || typeof event.repeatLunar === "boolean") &&
+        isValidClockTime(event.reminderTime) &&
+        (event.repeatLunar !== true ||
+          (Number.isInteger(event.lunarDay) && event.lunarDay >= 1 && event.lunarDay <= 30 &&
+            Number.isInteger(event.lunarMonth) && event.lunarMonth >= 1 && event.lunarMonth <= 12));
+    }
+
+    function normalizeEvent(event) {
+      const repeatsLunar = event.repeatLunar === true;
+      return {
+        id: event.id,
+        date: event.date,
+        title: event.title,
+        description: event.description || "",
+        remindAt: event.remindAt || null,
+        notifiedAt: event.notifiedAt || null,
+        repeatLunar: repeatsLunar,
+        lunarDay: repeatsLunar ? event.lunarDay : null,
+        lunarMonth: repeatsLunar ? event.lunarMonth : null,
+        reminderTime: repeatsLunar ? event.reminderTime || null : null
+      };
+    }
+
+    function loadPersonalEvents() {
+      try {
+        const saved = localStorage.getItem("lichviet.events.v1");
+        if (!saved) return [];
+        const parsed = JSON.parse(saved);
+        if (!Array.isArray(parsed) || !parsed.every(isValidEvent)) throw new Error("Dữ liệu lịch cá nhân không đúng định dạng.");
+        return parsed.map(normalizeEvent);
+      } catch (error) {
+        console.error("Không thể đọc lịch cá nhân:", error);
+        document.getElementById("eventMessage").textContent = "Không đọc được lịch cá nhân. Dữ liệu hiện có không bị ghi đè.";
+        return [];
+      }
+    }
+
+    function savePersonalEvents() {
+      try {
+        localStorage.setItem("lichviet.events.v1", JSON.stringify(personalEvents));
+        return true;
+      } catch (error) {
+        console.error("Không thể lưu lịch cá nhân:", error);
+        document.getElementById("eventMessage").textContent = "Không lưu được lịch cá nhân. Hãy kiểm tra dung lượng lưu trữ của trình duyệt.";
+        return false;
+      }
+    }
+
+    function renderPersonalCalendar() {
+      const key = dateKey(selectedDate);
+      const selectedLunar = convertSolar2Lunar(selectedDate.getDate(), selectedDate.getMonth() + 1, selectedDate.getFullYear(), TZ);
+      document.getElementById("personalDateLabel").textContent =
+        `${selectedDate.getDate()}/${selectedDate.getMonth() + 1}/${selectedDate.getFullYear()}`;
+      document.getElementById("repeatLunarDate").textContent =
+        `Ngày lặp: ${selectedLunar.day}/${selectedLunar.month} âm lịch${selectedLunar.leap ? " (ngày nhuận sẽ lặp vào tháng thường)" : ""}.`;
+      const list = document.getElementById("eventList");
+      list.replaceChildren();
+      const events = personalEvents.filter(event => event.date === key ||
+        (event.repeatLunar && !selectedLunar.leap &&
+          event.lunarDay === selectedLunar.day && event.lunarMonth === selectedLunar.month));
+      if (!events.length) {
+        const empty = document.createElement("p");
+        empty.className = "info-strip";
+        empty.textContent = "Chưa có việc nào được lưu cho ngày này.";
+        list.appendChild(empty);
+        return;
+      }
+      events.forEach(event => {
+        const item = document.createElement("div");
+        item.className = "event-item";
+        const content = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = event.title;
+        content.appendChild(title);
+        if (event.description) {
+          const description = document.createElement("small");
+          description.textContent = event.description;
+          content.appendChild(description);
+        }
+        if (event.repeatLunar) {
+          const repeat = document.createElement("small");
+          repeat.textContent = `Lặp hằng năm: ngày ${event.lunarDay}/${event.lunarMonth} âm lịch`;
+          content.appendChild(repeat);
+        }
+        if (event.remindAt) {
+          const reminder = document.createElement("small");
+          reminder.textContent = `Nhắc: ${new Date(event.remindAt).toLocaleString("vi-VN")}`;
+          content.appendChild(reminder);
+        }
+        if (event.reminderTime) {
+          const reminder = document.createElement("small");
+          reminder.textContent = `Nhắc hằng năm lúc ${event.reminderTime}`;
+          content.appendChild(reminder);
+        }
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "Xóa";
+        remove.setAttribute("aria-label", `Xóa ${event.title}`);
+        remove.addEventListener("click", () => {
+          personalEvents = personalEvents.filter(saved => saved.id !== event.id);
+          if (savePersonalEvents()) {
+            document.getElementById("eventMessage").textContent = "Đã xóa khỏi lịch cá nhân.";
+            renderPersonalCalendar();
+          }
+        });
+        item.append(content, remove);
+        list.appendChild(item);
+      });
+    }
+
+    let personalEvents = [];
 
     function renderCountdown() {
       const candidates = [];
@@ -612,6 +903,7 @@
       document.getElementById("canChiMonth").textContent = info.canChiMonth;
       document.getElementById("canChiDay").textContent = info.canChiDay;
       document.getElementById("trucLabel").textContent = info.truc;
+      document.getElementById("astronomyLine").textContent = `${info.moonPhase} • Tiết khí: ${info.solarTerm}`;
 
       document.getElementById("hoursGrid").innerHTML = info.goodHours
         .map(([n, t]) => `<div class="hour-chip"><b>Giờ ${n}</b><span>${t}</span></div>`).join("");
@@ -619,6 +911,7 @@
       document.getElementById("adviceDateTag").textContent = `${info.solar.dd}/${info.solar.mm}/${info.solar.yy} • Trực ${info.truc}`;
       document.getElementById("shouldDoList").innerHTML = info.advice.do.map(x => `<li>${x}</li>`).join("");
       document.getElementById("avoidDoList").innerHTML = info.advice.avoid.map(x => `<li>${x}</li>`).join("");
+      renderPersonalCalendar();
     }
 
     function renderMonth() {
@@ -750,6 +1043,187 @@
         `Tổng quan: Người sinh năm ${CAN[yCan]} ${CHI[yChi]} (${gender === "male" ? "Nam" : "Nữ"}, cung ${cung}) hợp nhóm ${tamHop}, khi chọn ngày cưới hỏi/khai trương nên ưu tiên ngày có Chi thuộc nhóm này và tránh ngày ${xung}.`;
     }
 
+    function syncConversionFields() {
+      const lunarMode = document.getElementById("conversionMode").value === "lunar";
+      document.getElementById("solarConversionFields").hidden = lunarMode;
+      document.getElementById("lunarConversionFields").hidden = !lunarMode;
+      document.getElementById("leapMonthLabel").hidden = !lunarMode;
+    }
+
+    function syncEventReminderFields() {
+      const repeatsLunar = document.getElementById("repeatLunar").checked;
+      document.getElementById("oneTimeReminderFields").hidden = repeatsLunar;
+      document.getElementById("repeatReminderFields").hidden = !repeatsLunar;
+    }
+
+    function getVietnamClock() {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+      }).formatToParts(new Date());
+      const hour = parts.find(part => part.type === "hour").value;
+      const minute = parts.find(part => part.type === "minute").value;
+      return `${hour}:${minute}`;
+    }
+
+    function checkDueReminders() {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      const now = Date.now();
+      let changed = false;
+      const vietnamToday = getVietnamToday();
+      const todayKey = dateKey(vietnamToday);
+      const lunarToday = convertSolar2Lunar(vietnamToday.getDate(), vietnamToday.getMonth() + 1, vietnamToday.getFullYear(), TZ);
+      const vietnamClock = getVietnamClock();
+      personalEvents.forEach(event => {
+        if (event.repeatLunar && event.reminderTime && !lunarToday.leap &&
+            event.lunarDay === lunarToday.day && event.lunarMonth === lunarToday.month &&
+            event.notifiedAt !== todayKey && event.reminderTime <= vietnamClock) {
+          new Notification("Nhắc lịch âm Việt", { body: event.title });
+          event.notifiedAt = todayKey;
+          changed = true;
+          return;
+        }
+        const due = event.remindAt ? Date.parse(event.remindAt) : NaN;
+        if (!event.notifiedAt && Number.isFinite(due) && due <= now && now - due <= 10 * 60 * 1000) {
+          new Notification("Nhắc lịch Việt", { body: event.title });
+          event.notifiedAt = new Date(now).toISOString();
+          changed = true;
+        }
+      });
+      if (changed) savePersonalEvents();
+    }
+
+    function isBackupValid(data) {
+      return data && data.schemaVersion === 1 && Array.isArray(data.events) && data.events.length <= 10000 &&
+        data.events.every(isValidEvent);
+    }
+
+    document.getElementById("dateSearchForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const [year, month, day] = document.getElementById("dateSearch").value.split("-").map(Number);
+      if (!year || !month || !day) return;
+      selectedDate = new Date(year, month - 1, day);
+      viewYear = year;
+      viewMonth = month - 1;
+      renderBloc(); renderMonth(); renderAgeMatrix();
+    });
+
+    document.getElementById("conversionMode").addEventListener("change", syncConversionFields);
+    document.getElementById("repeatLunar").addEventListener("change", syncEventReminderFields);
+    document.getElementById("conversionForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const result = document.getElementById("conversionResult");
+      if (document.getElementById("conversionMode").value === "solar") {
+        const [year, month, day] = document.getElementById("conversionSolar").value.split("-").map(Number);
+        if (!year || !month || !day) {
+          result.textContent = "Hãy chọn ngày dương lịch cần đổi.";
+          return;
+        }
+        const lunar = convertSolar2Lunar(day, month, year, TZ);
+        result.textContent = `Âm lịch: ${lunar.day}/${lunar.month}${lunar.leap ? " (nhuận)" : ""}/${lunar.year}.`;
+        return;
+      }
+
+      const day = Number(document.getElementById("conversionLunarDay").value);
+      const month = Number(document.getElementById("conversionLunarMonth").value);
+      const year = Number(document.getElementById("conversionLunarYear").value);
+      const leap = document.getElementById("conversionLeap").checked ? 1 : 0;
+      if (!Number.isInteger(year) || year < 1800 || year > 2199 || month < 1 || month > 12 || day < 1 || day > 30) {
+        result.textContent = "Ngày âm lịch không hợp lệ.";
+        return;
+      }
+      const solar = convertLunar2Solar(day, month, year, leap, TZ);
+      result.textContent = solar
+        ? `Dương lịch: ${solar.day}/${solar.month}/${solar.year}.`
+        : "Ngày âm lịch này không tồn tại trong năm đã chọn.";
+    });
+
+    document.getElementById("eventForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const reminderValue = document.getElementById("eventReminder").value;
+      const repeatsLunar = document.getElementById("repeatLunar").checked;
+      const repeatReminderTime = document.getElementById("eventReminderTime").value || null;
+      const oneTimeReminderValue = repeatsLunar ? "" : reminderValue;
+      const reminderDate = oneTimeReminderValue ? new Date(oneTimeReminderValue) : null;
+      if (oneTimeReminderValue && (!Number.isFinite(reminderDate.getTime()) || reminderDate.getTime() <= Date.now())) {
+        document.getElementById("eventMessage").textContent = "Thời gian nhắc phải ở tương lai.";
+        return;
+      }
+      if (repeatsLunar && repeatReminderTime && dateKey(selectedDate) === dateKey(getVietnamToday()) &&
+          repeatReminderTime <= getVietnamClock()) {
+        document.getElementById("eventMessage").textContent = "Giờ nhắc hằng năm phải ở phía trước nếu ngày âm rơi vào hôm nay.";
+        return;
+      }
+      if ((oneTimeReminderValue || repeatReminderTime) && "Notification" in window && Notification.permission === "default") {
+        await Notification.requestPermission();
+      }
+      const lunarDate = repeatsLunar
+        ? convertSolar2Lunar(selectedDate.getDate(), selectedDate.getMonth() + 1, selectedDate.getFullYear(), TZ)
+        : null;
+      const eventData = {
+        id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+        date: dateKey(selectedDate),
+        title: document.getElementById("eventTitle").value.trim(),
+        description: document.getElementById("eventDetails").value.trim(),
+        remindAt: reminderDate ? reminderDate.toISOString() : null,
+        notifiedAt: null,
+        repeatLunar: repeatsLunar,
+        lunarDay: lunarDate ? lunarDate.day : null,
+        lunarMonth: lunarDate ? lunarDate.month : null,
+        reminderTime: repeatsLunar ? repeatReminderTime : null
+      };
+      if (!eventData.title) return;
+      personalEvents.push(eventData);
+      if (!savePersonalEvents()) {
+        personalEvents.pop();
+        return;
+      }
+      event.target.reset();
+      syncEventReminderFields();
+      renderPersonalCalendar();
+      checkDueReminders();
+      document.getElementById("eventMessage").textContent = (oneTimeReminderValue || repeatReminderTime) &&
+          (!("Notification" in window) || Notification.permission !== "granted")
+        ? "Đã lưu việc. Trình duyệt chưa cấp quyền thông báo; hãy cấp quyền và giữ trang mở để nhận nhắc."
+        : "Đã lưu vào lịch cá nhân trên thiết bị này.";
+    });
+
+    document.getElementById("exportBackup").addEventListener("click", () => {
+      const backup = new Blob([JSON.stringify({ schemaVersion: 1, events: personalEvents }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(backup);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `lich-viet-backup-${dateKey(today)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("eventMessage").textContent = "Đã tải bản sao lưu lịch cá nhân.";
+    });
+
+    document.getElementById("importBackupButton").addEventListener("click", () => {
+      document.getElementById("importBackupFile").click();
+    });
+
+    document.getElementById("importBackupFile").addEventListener("change", async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const backup = JSON.parse(await file.text());
+        if (!isBackupValid(backup)) throw new Error("Tệp sao lưu không đúng định dạng hoặc có dữ liệu không hợp lệ.");
+        if (!window.confirm(`Khôi phục ${backup.events.length} mục và thay thế lịch cá nhân hiện tại?`)) return;
+        const previous = personalEvents;
+        personalEvents = backup.events.map(normalizeEvent);
+        if (!savePersonalEvents()) personalEvents = previous;
+        else {
+          renderPersonalCalendar();
+          document.getElementById("eventMessage").textContent = "Đã khôi phục bản sao lưu.";
+        }
+      } catch (error) {
+        console.error("Không thể khôi phục lịch cá nhân:", error);
+        document.getElementById("eventMessage").textContent = error.message || "Không thể đọc tệp sao lưu.";
+      } finally {
+        event.target.value = "";
+      }
+    });
+
     // Tabs
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -781,6 +1255,14 @@
       renderBloc(); renderMonth(); renderAgeMatrix();
     });
     document.getElementById("fortuneForm").addEventListener("submit", renderFortune);
+
+    personalEvents = loadPersonalEvents();
+    document.getElementById("dateSearch").value = dateKey(selectedDate);
+    document.getElementById("conversionSolar").value = dateKey(selectedDate);
+    document.getElementById("conversionLunarYear").value = today.getFullYear();
+    syncConversionFields();
+    syncEventReminderFields();
+    if ("Notification" in window) window.setInterval(checkDueReminders, 30000);
 
     initBirthHourSelect();
     const saved = JSON.parse(localStorage.getItem("vn_lunar_birth") || "null");
